@@ -1,0 +1,22 @@
+# The built app and ALL user data (vault, settings, backups) live here. Never commit it.
+/app/
+
+# Build output
+bin/
+obj/
+/xplat/publish/
+/xplat/dist/
+
+# Vaults, key files and local settings, wherever they turn up
+*.dpm
+*.dpm.bak
+dpm-key*.txt
+settings.json
+import-layout.txt
+
+# Editors and assistants
+.vs/
+.vscode/
+.idea/
+.claude/
+*.user

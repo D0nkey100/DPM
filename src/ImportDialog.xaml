@@ -1,0 +1,72 @@
+<Window x:Class="Dpm.ImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DPM // IMPORT PREVIEW" Width="1080" Height="660" MinWidth="860" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WinBg}" Foreground="{DynamicResource G}"
+        FontFamily="{StaticResource Mono}" FontSize="13">
+    <DockPanel Margin="12">
+        <TextBlock x:Name="Summary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="3,0,3,8"/>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ReportBtn" Content="LAYOUT REPORT" Click="Report_Click"
+                        ToolTip="Save a description of the sheet's layout with every value masked (no passwords)"/>
+                <Button x:Name="OkBtn" Content="IMPORT" IsDefault="True" Click="Ok_Click" MinWidth="130"/>
+                <Button Content="CANCEL" IsCancel="True" MinWidth="90"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <CheckBox x:Name="ShowPw" Content="show passwords" Click="ShowPw_Click" Margin="3,0"/>
+                <Button x:Name="ConflictBtn" Content="ALL CONFLICTS: ..." Click="AllConflicts_Click"
+                        Margin="16,3,3,3" Visibility="Collapsed"
+                        ToolTip="Change what happens to every conflict at once"/>
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel x:Name="SkippedPanel" DockPanel.Dock="Bottom" Visibility="Collapsed">
+            <TextBlock x:Name="SkippedTitle" Margin="3,8,3,0" TextWrapping="Wrap"/>
+            <TextBox x:Name="SkippedBox" IsReadOnly="True" Height="100" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"/>
+        </StackPanel>
+
+        <Border BorderBrush="{DynamicResource GDark}" BorderThickness="1" Margin="3,0">
+            <ListBox x:Name="List" Background="Transparent" BorderThickness="0"
+                     Foreground="{DynamicResource G}" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="6,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="118"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="1.8*"/>
+                                <ColumnDefinition Width="1.9*"/>
+                                <ColumnDefinition Width="1.3*"/>
+                                <ColumnDefinition Width="112"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}"
+                                       VerticalAlignment="Center" ToolTip="{Binding StatusTip}"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding Entry.Site}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Entry.Url}" FontSize="11" Foreground="{DynamicResource GDim}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding Entry.Username}" Margin="0,0,10,0"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding Entry.PasswordDisplay}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding VaultPassword}" FontSize="11" Foreground="#FFB000"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="4" Text="{Binding Entry.Notes}" FontSize="11" MaxHeight="30"
+                                       Foreground="{DynamicResource GDim}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <Button Grid.Column="5" Content="{Binding ActionText}" Click="Action_Click"
+                                    Padding="6,2" Margin="2" ToolTip="Click to change what happens to this line"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
+</Window>

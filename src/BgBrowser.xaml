@@ -1,0 +1,136 @@
+<Window x:Class="Dpm.BgBrowser"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DPM // BACKGROUNDS" Width="1000" Height="620" MinWidth="720" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WinBg}" Foreground="{DynamicResource G}"
+        FontFamily="{StaticResource Mono}" FontSize="13">
+    <DockPanel Margin="12">
+        <TextBlock x:Name="Summary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="3,0,3,8"/>
+        <DockPanel DockPanel.Dock="Bottom" Margin="3,8,3,3">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="FfmpegBtn" Content="LOCATE FFMPEG..." Click="Ffmpeg_Click" Margin="0,0,8,0"
+                        Visibility="Collapsed" ToolTip="Point DPM to ffmpeg.exe so videos and animated GIFs can play"/>
+                <Button x:Name="KeepBtn" Content="KEEP THIS BACKGROUND" Click="Keep_Click" MinWidth="190"
+                        Margin="0,0,8,0" IsEnabled="False"/>
+                <Button Content="CLOSE" IsCancel="True" MinWidth="90" Margin="0"/>
+            </StackPanel>
+            <TextBlock x:Name="Info" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource GDim}" Margin="0,0,10,0"/>
+        </DockPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Folders -->
+            <DockPanel Margin="3,0,8,0">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="+ FOLDER" Click="AddFolder_Click" Margin="0,0,6,0"
+                            ToolTip="Add one or more folders (their subfolders are included)"/>
+                    <Button x:Name="RemoveBtn" Content="REMOVE" Click="RemoveFolder_Click" Margin="0,0,6,0"
+                            ToolTip="Take the selected folder off the list (its files are not touched)"/>
+                    <Button Content="RESCAN" Click="Rescan_Click" Margin="0"
+                            ToolTip="Read the folders again"/>
+                </StackPanel>
+                <Border BorderBrush="{DynamicResource GDark}" BorderThickness="1">
+                    <ListBox x:Name="Folders" Background="Transparent" BorderThickness="0"
+                             Foreground="{DynamicResource G}" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="Folders_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="6,5" ToolTip="{Binding Path}">
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource GDim}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </DockPanel>
+
+            <!-- Thumbnails: a list of rows, so only the rows on screen exist (and only they load pictures) -->
+            <Border Grid.Column="1" BorderBrush="{DynamicResource GDark}" BorderThickness="1" Margin="0,0,3,0">
+                <Grid>
+                    <TextBlock x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center"
+                               TextWrapping="Wrap" Margin="30" TextAlignment="Center"
+                               Foreground="{DynamicResource GDim}"/>
+                    <ListBox x:Name="Rows" Background="Transparent" BorderThickness="0" Padding="4"
+                             Foreground="{DynamicResource G}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.CanContentScroll="True"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel"
+                             SizeChanged="Rows_SizeChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <ItemsControl ItemsSource="{Binding Cells}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="cell" Width="176" Height="132" Margin="4" Cursor="Hand"
+                                                    BorderBrush="{DynamicResource GDark}" BorderThickness="1"
+                                                    Background="#60000000" ToolTip="{Binding Tip}"
+                                                    MouseLeftButtonUp="Cell_Click">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Name}" FontSize="11"
+                                                               Margin="4,2" TextTrimming="CharacterEllipsis"/>
+                                                    <Grid ClipToBounds="True">
+                                                        <TextBlock Text="{Binding Waiting}" VerticalAlignment="Center"
+                                                                   HorizontalAlignment="Center"
+                                                                   Foreground="{DynamicResource GDark}"/>
+                                                        <Image Source="{Binding Thumb}" Stretch="UniformToFill"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <Border x:Name="mark" Background="#C0000000" Padding="4,1"
+                                                                BorderBrush="{DynamicResource GDim}" BorderThickness="1"
+                                                                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3">
+                                                            <TextBlock Text="{Binding Mark}" FontSize="10"/>
+                                                        </Border>
+                                                    </Grid>
+                                                </DockPanel>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Mark}" Value="">
+                                                    <Setter TargetName="mark" Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <Trigger SourceName="cell" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="cell" Property="BorderBrush" Value="{DynamicResource GDim}"/>
+                                                    <Setter TargetName="cell" Property="Background" Value="{DynamicResource RowHover}"/>
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding Picked}" Value="True">
+                                                    <Setter TargetName="cell" Property="BorderBrush" Value="{DynamicResource G}"/>
+                                                    <Setter TargetName="cell" Property="Background" Value="{DynamicResource RowPick}"/>
+                                                    <Setter TargetName="cell" Property="Effect" Value="{DynamicResource Glow}"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- The Avalonia packages bring a build step (AvaloniaStatsTask) that reports build statistics to Avalonia's
+       servers. DPM is an offline program and its build should be too: this empty target replaces that step.
+       build.ps1 also sets AVALONIA_TELEMETRY_OPTOUT=1 as a second guard. -->
+  <Target Name="AvaloniaStats" />
+</Project>

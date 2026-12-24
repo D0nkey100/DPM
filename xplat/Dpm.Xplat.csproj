@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- DPM for Linux and macOS (Avalonia UI). The platform-neutral code is shared with the Windows app in ..\src by linking. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>dpm</AssemblyName>
+    <RootNamespace>Dpm</RootNamespace>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Compile Remove="tests\**;packaging\**;publish\**;dist\**;bin\**;obj\**" />
+    <Compile Include="..\src\Crypto.cs" Link="Shared\Crypto.cs" />
+    <Compile Include="..\src\Models.cs" Link="Shared\Models.cs" />
+    <Compile Include="..\src\Importer.cs" Link="Shared\Importer.cs" />
+    <Compile Include="..\src\Csv.cs" Link="Shared\Csv.cs" />
+    <Compile Include="..\src\Health.cs" Link="Shared\Health.cs" />
+    <Compile Include="..\src\Sync.cs" Link="Shared\Sync.cs" />
+    <Compile Include="..\src\Breach.cs" Link="Shared\Breach.cs" />
+    <AvaloniaResource Include="..\key-icon.png" Link="Assets\key-icon.png" />
+  </ItemGroup>
+</Project>
